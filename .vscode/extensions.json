@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "Orta.vscode-jest",
+    "ms-azuretools.vscode-docker",
+    "humao.rest-client",
+    "42Crunch.vscode-openapi",
+    "GitHub.vscode-github-actions",
+    "eamodio.gitlens",
+    "christian-kohler.npm-intellisense"
+  ]
+}

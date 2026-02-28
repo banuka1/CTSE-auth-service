@@ -1,0 +1,112 @@
+### Auth Service — REST Client
+### Install "REST Client" extension (humao.rest-client) to run these
+
+@baseUrl = http://localhost:3002
+@internalSecret = your-shared-internal-secret-here
+
+# After login/register, paste the returned token here:
+@accessToken = PASTE_ACCESS_TOKEN_HERE
+@refreshToken = PASTE_REFRESH_TOKEN_HERE
+
+# ─────────────────────────────────────────────────────────────
+# HEALTH
+# ─────────────────────────────────────────────────────────────
+
+### Health Check
+GET {{baseUrl}}/health
+
+# ─────────────────────────────────────────────────────────────
+# REGISTER
+# ─────────────────────────────────────────────────────────────
+
+### Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "Password1",
+  "firstName": "John",
+  "lastName": "Doe",
+  "role": "member"
+}
+
+### Register an admin
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "AdminPass1",
+  "firstName": "Admin",
+  "lastName": "User",
+  "role": "admin"
+}
+
+# ─────────────────────────────────────────────────────────────
+# LOGIN
+# ─────────────────────────────────────────────────────────────
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "Password1"
+}
+
+### Login — wrong password (expect 401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "wrongpassword"
+}
+
+# ─────────────────────────────────────────────────────────────
+# VALIDATE TOKEN (internal — called by other services)
+# ─────────────────────────────────────────────────────────────
+
+### Validate a token
+POST {{baseUrl}}/api/auth/validate
+Content-Type: application/json
+x-internal-secret: {{internalSecret}}
+
+{
+  "token": "{{accessToken}}"
+}
+
+### Validate without internal secret (expect 401)
+POST {{baseUrl}}/api/auth/validate
+Content-Type: application/json
+
+{
+  "token": "{{accessToken}}"
+}
+
+# ─────────────────────────────────────────────────────────────
+# REFRESH TOKEN
+# ─────────────────────────────────────────────────────────────
+
+### Exchange refresh token for new access token
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+# ─────────────────────────────────────────────────────────────
+# LOGOUT
+# ─────────────────────────────────────────────────────────────
+
+### Logout (revokes refresh token)
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
