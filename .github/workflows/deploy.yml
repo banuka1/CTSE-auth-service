@@ -1,0 +1,44 @@
+name: Auth Service CI/CD (EC2)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build Docker Image
+        run: |
+          docker build -t banukzdesh/auth-service-ctse:latest .
+
+      - name: Push Docker Image
+        run: |
+          docker push banukzdesh/auth-service-ctse:latest
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull banukzdesh/auth-service-ctse:latest
+            docker stop auth-service || true
+            docker rm auth-service || true
+            docker run -d \
+              --name auth-service \
+              -p 5000:5000 \
+              --env-file /home/ubuntu/auth-service/.env \
+              banukzdesh/auth-service-ctse:latest
